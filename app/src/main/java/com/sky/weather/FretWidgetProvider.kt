@@ -113,13 +113,13 @@ class FretWidgetProvider : AppWidgetProvider() {
                 val nowTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
                 views.setTextViewText(R.id.widgetCity, "SKY • $name")
-                views.setTextViewText(R.id.widgetUpdated, nowTime)
+                views.setTextViewText(R.id.widgetTime, nowTime)
                 views.setTextViewText(R.id.widgetTemp, "${temp}°")
                 views.setTextViewText(R.id.widgetDesc, desc)
                 views.setTextViewText(R.id.widgetIcon, icon)
                 views.setTextViewText(R.id.widgetFeels, "Hissedilen ${feels}°")
-                views.setTextViewText(R.id.widgetHiLo, "Y:${maxT}° D:${minT}°")
-                views.setTextViewText(R.id.widgetPrecip, "🌧️ ${precip}%")
+                views.setTextViewText(R.id.widgetHighLow, "Y:${maxT}° D:${minT}°")
+                views.setTextViewText(R.id.widgetRain, "🌧️ ${precip}%")
                 views.setTextViewText(R.id.widgetHumidity, "💧 ${humidity}%")
                 views.setTextViewText(R.id.widgetWind, "💨 ${wind} km/sa")
 
