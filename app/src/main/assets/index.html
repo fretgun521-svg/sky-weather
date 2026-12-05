@@ -2,417 +2,488 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SKY</title>
   <style>
     :root {
-      --bg: #050608;
-      --glass: rgba(255, 255, 255, 0.068);
-      --fill: rgba(255, 255, 255, 0.16);
-      --edge: rgba(255, 255, 255, 0.19);
-      --fg: #f6f8fa;
-      --muted: rgba(246, 248, 250, 0.64);
-      --dim: rgba(246, 248, 250, 0.34);
-      --orb: #f7f9fc;
-      --glow: rgba(215, 228, 245, 0.22);
+      --bg-a: #091526;
+      --bg-b: #132c46;
+      --surface: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f7fc;
+      --muted: #9eb5cc;
+      --accent: #38bdf8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }
-    .atmo {
-      position: fixed; inset: 0; z-index: 0;
-      background:
-        radial-gradient(ellipse 88% 58% at 76% 6%, var(--glow) 0%, transparent 72%),
-        linear-gradient(180deg, #1b2028 0%, #0d1015 48%, #050608 100%);
-      transition: background 0.9s ease;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .atmo.bright {
-      background:
-        radial-gradient(ellipse 92% 62% at 78% 8%, rgba(255, 242, 206, 0.42) 0%, transparent 74%),
-        linear-gradient(180deg, #354759 0%, #1a2430 50%, #090c11 100%);
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-a), var(--bg-b));
+      overflow-x: hidden;
     }
-    .atmo.rain-sky {
-      background:
-        radial-gradient(ellipse 85% 55% at 72% 8%, rgba(130, 168, 214, 0.22) 0%, transparent 72%),
-        linear-gradient(180deg, #131b26 0%, #0a0e14 52%, #040507 100%);
-    }
-    .atmo.storm-sky {
-      background:
-        radial-gradient(ellipse 90% 60% at 75% 6%, rgba(168, 194, 235, 0.24) 0%, transparent 72%),
-        linear-gradient(180deg, #151924 0%, #090b10 52%, #040507 100%);
-    }
-    .flash {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background: radial-gradient(circle at 74% 12%, rgba(235, 245, 255, 0.42), transparent 65%);
-      opacity: 0; transition: opacity 0.08s ease-out;
-    }
-    .beam {
-      position: fixed; top: -15%; right: -10%; width: 120%; height: 85%; z-index: 1; pointer-events: none;
-      background: conic-gradient(from 205deg at 82% 8%, transparent 0deg, rgba(255,255,255,0.065) 18deg, transparent 38deg);
-      filter: blur(18px); animation: beamDrift 11s ease-in-out infinite alternate;
-    }
-    @keyframes beamDrift {
-      0% { transform: rotate(-2deg) scale(1); opacity: 0.78; }
-      100% { transform: rotate(3deg) scale(1.04); opacity: 1; }
-    }
-    .terrain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-    .mist {
-      position: fixed; left: -15%; right: -15%; bottom: 10%; height: 34%; z-index: 3; pointer-events: none;
-      background: radial-gradient(ellipse at 50% 60%, rgba(210,222,238,0.11) 0%, transparent 70%);
-      filter: blur(22px); animation: mistFloat 14s ease-in-out infinite alternate;
-    }
-    @keyframes mistFloat {
-      0% { transform: translateX(-2%); }
-      100% { transform: translateX(2%); }
-    }
-    #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
-    .stage { position: relative; z-index: 5; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 24px 26px; }
-    .frame { position: relative; width: 100%; max-width: 410px; margin: 0 auto; padding-right: 22px; }
-    .rail { position: absolute; top: 4px; right: 0; bottom: 6px; width: 1.5px; background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.48), rgba(255,255,255,0.12)); border-radius: 2px; }
-    .cursor { position: absolute; top: calc(var(--y, 0.2) * 100%); left: 50%; transform: translate(-50%, -50%); width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff, 0 0 22px rgba(255,255,255,0.65); transition: top 0.16s ease-out; }
-    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px; border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.07));
-      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid var(--edge); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 20px rgba(0,0,0,0.25);
-      font-size: 12.5px; font-weight: 500; color: var(--fg); cursor: pointer;
-    }
-    .dot { width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
-    .clock { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .hero { margin-bottom: 22px; }
-    .title { font-size: clamp(30px, 8vw, 37px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 7px; text-shadow: 0 4px 26px rgba(0,0,0,0.5); }
-    .sub { font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .caps { display: flex; flex-direction: column; gap: 13px; margin-bottom: 24px; }
-    .cap {
-      position: relative; height: 56px; border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.045));
-      backdrop-filter: blur(26px) saturate(175%); -webkit-backdrop-filter: blur(26px) saturate(175%);
-      border: 1px solid var(--edge);
-      box-shadow: inset 0 1px 0.5px rgba(255,255,255,0.32), inset 0 -1px 0 rgba(255,255,255,0.06), 0 12px 30px rgba(0,0,0,0.38);
-      overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 21px;
-      cursor: pointer; touch-action: pan-y; transition: transform 0.16s ease, border-color 0.2s ease;
-    }
-    .cap:active { transform: scale(1.015); border-color: rgba(255,255,255,0.36); }
-    .cap::after {
-      content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+
+    .fx-layer {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
-    .cap-fill {
-      position: absolute; inset: 0 auto 0 0; width: var(--fill, 54%); border-radius: 999px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.19));
-      border-right: 1px solid rgba(255,255,255,0.34);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
-      pointer-events: none; transition: width 0.12s ease-out;
+
+    .sun-orb {
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.45), rgba(250, 204, 21, 0) 70%);
+      display: none;
     }
-    .c-l, .c-m, .c-r { position: relative; z-index: 2; font-variant-numeric: tabular-nums; }
-    .c-l { font-size: 14.5px; font-weight: 500; min-width: 78px; }
-    .c-m { flex: 1; text-align: center; font-size: 11px; letter-spacing: 0.34em; color: var(--dim); }
-    .c-r { font-size: 14.5px; font-weight: 500; text-align: right; min-width: 54px; }
-    .dock-wrap { display: flex; justify-content: center; }
-    .dock {
-      display: inline-flex; align-items: center; gap: 5px; padding: 5px; border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
-      backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
-      border: 1px solid rgba(255,255,255,0.17);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 14px 34px rgba(0,0,0,0.48);
+
+    .drop {
+      position: absolute;
+      top: -20px;
+      width: 2px;
+      height: 15px;
+      background: rgba(186, 230, 253, 0.45);
+      animation: rain linear infinite;
     }
-    .orb {
-      width: 52px; height: 52px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.15);
-      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
-      color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      transition: transform 0.14s ease;
+
+    @keyframes rain {
+      to { transform: translateY(105vh); }
     }
-    .orb:active { transform: scale(0.92); }
-    .orb.main {
-      width: 62px; height: 62px;
-      background: radial-gradient(circle at 35% 30%, #ffffff, #e4eaf2);
-      color: #07080a; border: none;
-      box-shadow: 0 6px 24px rgba(255,255,255,0.28), inset 0 1px 2px #fff;
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.1s ease;
     }
-    .orb svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-    .orb.main svg { width: 21px; height: 21px; fill: currentColor; stroke: none; }
-    .rng { position: absolute; right: 12px; bottom: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .sheet { position: fixed; inset: 0; z-index: 20; background: rgba(4,5,7,0.72); backdrop-filter: blur(14px); display: none; align-items: flex-end; justify-content: center; padding: 16px; }
-    .sheet.open { display: flex; }
-    .sheet-card {
-      width: 100%; max-width: 410px; border-radius: 30px;
-      background: linear-gradient(180deg, rgba(24,28,35,0.92), rgba(14,16,21,0.96));
-      backdrop-filter: blur(26px); border: 1px solid var(--edge);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 20px 50px rgba(0,0,0,0.65);
-      padding: 20px;
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
     }
-    .sheet-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .sheet-t { font-size: 13.5px; color: var(--muted); }
-    .sheet-x { padding: 6px 13px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid var(--edge); color: var(--fg); font-size: 12px; }
-    .s-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .s-in { flex: 1; height: 44px; border-radius: 999px; border: 1px solid var(--edge); background: rgba(255,255,255,0.06); color: var(--fg); padding: 0 16px; font-size: 14px; outline: none; }
-    .s-go { height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: var(--orb); color: #07080a; font-weight: 600; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px; font-size: 13.5px; cursor: pointer; }
-    .dim { color: var(--muted); font-size: 12px; }
+
+    .top-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .top-bar input {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061320;
+      border: none;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #061320;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .loc-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 8px;
+    }
+
+    .temp-big {
+      font-size: 50px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .cond-badge {
+      font-size: 15px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .outlook {
+      font-size: 13px;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .hourly-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .hour-box {
+      min-width: 70px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      text-align: center;
+    }
+
+    .day-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .day-item:last-child {
+      border-bottom: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-k {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-v {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="atmo" id="atmo"></div>
+  <div class="fx-layer" id="fxLayer">
+    <div class="sun-orb" id="sunOrb"></div>
+  </div>
   <div class="flash" id="flash"></div>
-  <div class="beam"></div>
-  <svg class="terrain" viewBox="0 0 400 850" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="rl" x1="0%" y1="0%" x2="100%" y2="85%"><stop offset="0%" stop-color="#3a414c" stop-opacity="0.72"/><stop offset="45%" stop-color="#14181e" stop-opacity="0.95"/><stop offset="100%" stop-color="#050608"/></linearGradient>
-      <linearGradient id="rb" x1="15%" y1="10%" x2="85%" y2="95%"><stop offset="0%" stop-color="#22272f"/><stop offset="50%" stop-color="#0d0f13"/><stop offset="100%" stop-color="#040507"/></linearGradient>
-    </defs>
-    <path d="M-30,155 L18,178 L42,162 L76,208 L108,202 L144,264 L182,292 L212,358 L256,415 L292,510 L345,620 L395,860 L-30,860 Z" fill="url(#rb)"/>
-    <path d="M-10,162 L18,178 L42,162 L76,208 L108,202 L144,264 L182,292 L152,315 L112,265 L75,245 L38,204 Z" fill="url(#rl)"/>
-    <path d="M165,860 L215,725 L258,668 L294,642 L338,572 L374,548 L420,515 L420,860 Z" fill="url(#rl)"/>
-  </svg>
-  <div class="mist"></div>
-  <canvas id="fx"></canvas>
-  <main class="stage">
-    <div class="frame">
-      <div class="rail"><div class="cursor" id="cursor"></div></div>
-      <header class="top">
-        <button class="pill" id="cityBtn" type="button"><span class="dot"></span><span id="cityTxt">Batman</span></button>
-        <div class="clock" id="clock">--:--</div>
-      </header>
-      <section class="hero">
-        <h1 class="title" id="title">Gökyüzü sakin...</h1>
-        <p class="sub" id="sub">--° · Nem --% · Rüzgar -- km/s</p>
-      </section>
-      <section class="caps">
-        <div class="cap" id="tempCap" style="--fill:54%;"><div class="cap-fill"></div><span class="c-l" id="tempLbl">Şimdi</span><span class="c-m">· · · · ·</span><span class="c-r" id="tempVal">--°</span></div>
-        <div class="cap" id="themeCap" style="--fill:34%;"><div class="cap-fill"></div><span class="c-l">Theme</span><span class="c-m">· · · · ·</span><span class="c-r" id="themeVal">Dark</span></div>
-      </section>
-      <div class="dock-wrap">
-        <div class="dock">
-          <button class="orb" id="srchBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><line x1="20" y1="20" x2="15.8" y2="15.8"/></svg></button>
-          <button class="orb main" id="refBtn" type="button"><svg viewBox="0 0 24 24"><polygon points="7 5 19 12 7 19 7 5"/></svg></button>
-          <button class="orb" id="hrBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><polyline points="12 7.5 12 12 15 13.5"/></svg></button>
-        </div>
-      </div>
-      <div class="rng" id="rng">--° / --°</div>
+
+  <div class="wrap">
+    <form class="top-bar" id="searchForm">
+      <input id="searchInput" type="text" placeholder="Şehir veya mahalle ara..." />
+      <button class="btn btn-primary" type="submit">Ara</button>
+      <button class="btn" type="button" id="gpsBtn">GPS</button>
+    </form>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="today">Today</button>
+      <button class="tab" data-tab="hourly">Hourly</button>
+      <button class="tab" data-tab="daily">10 Day</button>
+      <button class="tab" data-tab="details">Details</button>
     </div>
-  </main>
-  <div class="sheet" id="sheet"><div class="sheet-card"><div class="sheet-hd"><span class="sheet-t" id="shTitle">Konum</span><button class="sheet-x" id="shClose" type="button">Kapat</button></div><div id="shBody"></div></div></div>
+
+    <section class="card">
+      <div class="loc-title" id="locTitle">Konum alınıyor...</div>
+      <div class="meta" id="locMeta">GPS hassasiyeti bekleniyor</div>
+      <div class="hero-row">
+        <div class="temp-big" id="tempNow">—°</div>
+        <div class="cond-badge" id="condNow">—</div>
+      </div>
+      <div class="meta" id="hiLoFeels">Yüksek —° · Düşük —° · Hissedilen —°</div>
+      <div class="outlook" id="outlookText"></div>
+    </section>
+
+    <section class="card panel" id="panel-hourly">
+      <div class="meta" style="margin-bottom:8px;">Saatlik Tahmin</div>
+      <div class="hourly-row" id="hourlyContainer"></div>
+    </section>
+
+    <section class="card panel" id="panel-daily">
+      <div class="meta" style="margin-bottom:8px;">Günlük Tahmin</div>
+      <div id="dailyContainer"></div>
+    </section>
+
+    <section class="card panel" id="panel-details">
+      <div class="meta" style="margin-bottom:10px;">Bugünün Detaylı Metrikleri</div>
+      <div class="grid-2" id="detailsContainer"></div>
+    </section>
+  </div>
+
   <script>
-    const app = {
-      city: localStorage.getItem("sky_city") || "Batman",
-      lat: parseFloat(localStorage.getItem("sky_lat") || "37.8812"),
-      lon: parseFloat(localStorage.getItem("sky_lon") || "41.1165"),
-      bright: localStorage.getItem("sky_bright") === "1",
-      weather: null,
-      wind: 8
-    };
-    const $ = (id) => document.getElementById(id);
-    const fx = $("fx"), ctx = fx.getContext("2d");
-    let mode = "none", parts = [], bolt = null, tick = 0;
-
-    const desc = (c) => {
-      if (c === 0) return { t: "Gökyüzü berrak...", m: "sun" };
-      if ([1, 2].includes(c)) return { t: "Hafif bulut geçiyor...", m: "sun" };
-      if ([3, 45, 48].includes(c)) return { t: "Bulutlu ve dingin...", m: "none" };
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(c)) return { t: "Yağmur yağıyor...", m: "rain" };
-      if ([71, 73, 75, 77, 85, 86].includes(c)) return { t: "Kar süzülüyor...", m: "snow" };
-      if ([95, 96, 99].includes(c)) return { t: "Şimşek ve fırtına...", m: "storm" };
-      return { t: "Hava sakin...", m: "none" };
+    const WMO = {
+      0: "Açık",
+      1: "Çoğunlukla Açık",
+      2: "Parçalı Bulutlu",
+      3: "Kapalı",
+      45: "Sisli",
+      48: "Kırağılı Sis",
+      51: "Hafif Çisenti",
+      61: "Hafif Yağmur",
+      63: "Yağmurlu",
+      65: "Şiddetli Yağmur",
+      71: "Kar Yağışlı",
+      80: "Sağanak",
+      95: "Fırtına"
     };
 
-    const tickClock = () => {
-      $("clock").textContent = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-    };
+    const fxLayer = document.getElementById("fxLayer");
+    const sunOrb = document.getElementById("sunOrb");
+    const flash = document.getElementById("flash");
+    let stormTimer = null;
 
-    const syncTheme = () => {
-      const at = $("atmo");
-      at.classList.toggle("bright", app.bright);
-      at.classList.toggle("rain-sky", !app.bright && mode === "rain");
-      at.classList.toggle("storm-sky", !app.bright && mode === "storm");
-      $("themeVal").textContent = app.bright ? "Bright" : "Dark";
-      $("themeCap").style.setProperty("--fill", app.bright ? "78%" : "34%");
-    };
-
-    const setMode = (m) => {
-      if (mode === m && parts.length) { syncTheme(); return; }
-      mode = m;
-      syncTheme();
-      const n = m === "none" ? 14 : m === "sun" ? 28 : m === "storm" ? 72 : 56;
-      parts = Array.from({ length: n }, () => ({
-        x: Math.random() * innerWidth,
-        y: Math.random() * innerHeight,
-        z: 0.35 + Math.random() * 0.85,
-        r: 1 + Math.random() * 2.2,
-        ph: Math.random() * Math.PI * 2,
-        vy: (m === "sun" || m === "none") ? -0.15 - Math.random() * 0.22 : 5 + Math.random() * 7
-      }));
-    };
-
-    const renderHour = (idx = 0) => {
-      $("cityTxt").textContent = app.city;
-      const w = app.weather;
-      if (!w) { syncTheme(); return; }
-      if (idx === 0) {
-        const d = desc(w.code);
-        app.wind = w.wind || 8;
-        $("title").textContent = d.t;
-        $("sub").textContent = `Hissedilen ${Math.round(w.feels)}° · Nem ${w.humidity}% · ${Math.round(w.wind)} km/s`;
-        $("tempLbl").textContent = "Şimdi";
-        $("tempVal").textContent = `${Math.round(w.temp)}°`;
-        $("tempCap").style.setProperty("--fill", `${Math.max(14, Math.min(92, ((w.temp + 8) / 44) * 100))}%`);
-        $("cursor").style.setProperty("--y", "0.18");
-        setMode(d.m);
-      } else if (w.hourly && w.hourly.time[idx]) {
-        const h = w.hourly, d = desc(h.weather_code[idx]);
-        app.wind = h.wind_speed_10m[idx] || 8;
-        $("title").textContent = d.t;
-        $("sub").textContent = `${h.time[idx].slice(11, 16)} · Nem ${h.relative_humidity_2m[idx]}% · ${Math.round(h.wind_speed_10m[idx])} km/s`;
-        $("tempLbl").textContent = h.time[idx].slice(11, 16);
-        $("tempVal").textContent = `${Math.round(h.temperature_2m[idx])}°`;
-        $("cursor").style.setProperty("--y", `${Math.min(0.92, 0.18 + (idx / 23) * 0.74)}`);
-        setMode(d.m);
+    function setWeatherEffects(code) {
+      fxLayer.querySelectorAll(".drop").forEach(n => n.remove());
+      sunOrb.style.display = "none";
+      if (stormTimer) {
+        clearInterval(stormTimer);
+        stormTimer = null;
       }
-      if (w.daily) $("rng").textContent = `${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°`;
-    };
 
-    const fetchSky = async () => {
-      $("title").textContent = "Gökyüzü okunuyor...";
-      try {
-        const u = `https://api.open-meteo.com/v1/forecast?latitude=${app.lat}&longitude=${app.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
-        const j = await (await fetch(u)).json();
-        app.weather = {
-          temp: j.current.temperature_2m, feels: j.current.apparent_temperature,
-          humidity: j.current.relative_humidity_2m, wind: j.current.wind_speed_10m,
-          code: j.current.weather_code, hourly: j.hourly, daily: j.daily
-        };
-        renderHour(0);
-      } catch {
-        $("title").textContent = "Sinyal alınamadı";
+      if (code === 0 || code === 1) {
+        sunOrb.style.display = "block";
+      } else if ([51, 61, 63, 65, 80, 95].includes(code)) {
+        const total = code === 65 || code === 95 ? 50 : 26;
+        for (let i = 0; i < total; i++) {
+          const drop = document.createElement("div");
+          drop.className = "drop";
+          drop.style.left = Math.random() * 100 + "vw";
+          drop.style.animationDuration = (0.55 + Math.random() * 0.45) + "s";
+          drop.style.animationDelay = (Math.random() * 1.4) + "s";
+          fxLayer.appendChild(drop);
+        }
+      }
+
+      if (code === 95) {
+        stormTimer = setInterval(() => {
+          flash.style.opacity = "0.8";
+          setTimeout(() => { flash.style.opacity = "0"; }, 110);
+        }, 4000);
+      }
+    }
+
+    async function reverseLabel(lat, lon) {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=17&addressdetails=1&accept-language=tr`;
+      const res = await fetch(url, { headers: { "User-Agent": "SKY-App/2.0" } });
+      const data = await res.json();
+      const a = data.address || {};
+
+      const rawArea =
+        a.neighbourhood ||
+        a.suburb ||
+        a.quarter ||
+        a.residential ||
+        a.city_district ||
+        "";
+
+      const area = rawArea.replace(/\s*mahallesi$/i, "").trim();
+      const city = a.city || a.town || a.province || "Batman";
+
+      return area ? `${area}, ${city}` : city;
+    }
+
+    async function fetchForecast(lat, lon) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure` +
+        `&hourly=temperature_2m,weather_code,precipitation_probability` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset` +
+        `&timezone=auto&forecast_days=10`;
+
+      const res = await fetch(url);
+      return res.json();
+    }
+
+    function renderAll(title, accuracyMeters, wx) {
+      const cur = wx.current;
+      const d = wx.daily;
+      const h = wx.hourly;
+
+      document.getElementById("locTitle").textContent = title;
+      const accText = typeof accuracyMeters === "number" ? `~${Math.round(accuracyMeters)} m` : "Arama";
+      document.getElementById("locMeta").textContent = `Hassasiyet: ${accText} · Güncelleme: ${cur.time.replace("T", " ")}`;
+
+      document.getElementById("tempNow").textContent = `${Math.round(cur.temperature_2m)}°`;
+      document.getElementById("condNow").textContent = WMO[cur.weather_code] || "Değişken";
+      document.getElementById("hiLoFeels").textContent =
+        `Yüksek ${Math.round(d.temperature_2m_max[0])}° · Düşük ${Math.round(d.temperature_2m_min[0])}° · Hissedilen ${Math.round(cur.apparent_temperature)}°`;
+      document.getElementById("outlookText").textContent =
+        `Bugün yağış ihtimali %${d.precipitation_probability_max[0]}. Gün doğumu ${d.sunrise[0].slice(11, 16)}, gün batımı ${d.sunset[0].slice(11, 16)}.`;
+
+      setWeatherEffects(cur.weather_code);
+
+      const hBox = document.getElementById("hourlyContainer");
+      hBox.innerHTML = "";
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("div");
+        el.className = "hour-box";
+        el.innerHTML = `
+          <div class="meta">${h.time[i].slice(11, 16)}</div>
+          <div style="font-weight:700;margin:6px 0;">${Math.round(h.temperature_2m[i])}°</div>
+          <div class="meta">%${h.precipitation_probability[i] ?? 0}</div>
+        `;
+        hBox.appendChild(el);
+      }
+
+      const dBox = document.getElementById("dailyContainer");
+      dBox.innerHTML = "";
+      d.time.forEach((dateStr, idx) => {
+        const row = document.createElement("div");
+        row.className = "day-item";
+        row.innerHTML = `
+          <span>${idx === 0 ? "Bugün" : dateStr.slice(5)}</span>
+          <span class="meta">${WMO[d.weather_code[idx]] || "—"} · %${d.precipitation_probability_max[idx] ?? 0}</span>
+          <strong>${Math.round(d.temperature_2m_min[idx])}° / ${Math.round(d.temperature_2m_max[idx])}°</strong>
+        `;
+        dBox.appendChild(row);
+      });
+
+      const detBox = document.getElementById("detailsContainer");
+      detBox.innerHTML = [
+        ["Nem", `%${cur.relative_humidity_2m}`],
+        ["Rüzgar", `${Math.round(cur.wind_speed_10m)} km/s`],
+        ["Basınç", `${Math.round(cur.surface_pressure)} hPa`],
+        ["Hissedilen", `${Math.round(cur.apparent_temperature)}°`]
+      ].map(([k, v]) => `
+        <div class="stat">
+          <div class="stat-k">${k}</div>
+          <div class="stat-v">${v}</div>
+        </div>
+      `).join("");
+    }
+
+    async function searchByQuery(query) {
+      const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=tr`);
+      const gData = await gRes.json();
+      if (!gData.results || !gData.results.length) {
+        document.getElementById("locTitle").textContent = "Sonuç bulunamadı";
+        return;
+      }
+      const item = gData.results[0];
+      const wx = await fetchForecast(item.latitude, item.longitude);
+      const label = item.admin1 ? `${item.name}, ${item.admin1}` : item.name;
+      renderAll(label, null, wx);
+    }
+
+    window.SkyApp = {
+      async onLocation(lat, lon, accuracy) {
+        try {
+          const [label, wx] = await Promise.all([
+            reverseLabel(lat, lon),
+            fetchForecast(lat, lon)
+          ]);
+          renderAll(label, accuracy, wx);
+        } catch (err) {
+          console.error(err);
+        }
+      },
+      onPermissionDenied() {
+        document.getElementById("locTitle").textContent = "Konum izni verilmedi";
+        document.getElementById("locMeta").textContent = "Arama kutusunu kullanabilir veya GPS iznini açabilirsin";
+        searchByQuery("Batman");
       }
     };
 
-    const bindBar = (el, onDrag, onTap) => {
-      let down = false, moved = false;
-      el.onpointerdown = (e) => { down = true; moved = false; el.setPointerCapture(e.pointerId); };
-      el.onpointermove = (e) => {
-        if (!down) return; moved = true;
-        const r = Math.max(0.08, Math.min(1, (e.clientX - el.getBoundingClientRect().left) / el.offsetWidth));
-        el.style.setProperty("--fill", `${r * 100}%`);
-        onDrag(r);
-      };
-      el.onpointerup = () => { if (down && !moved && onTap) onTap(); down = false; };
-    };
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".tab");
+      if (!tab) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const mode = tab.dataset.tab;
+      document.getElementById("panel-hourly").classList.toggle("hidden", mode === "daily" || mode === "details");
+      document.getElementById("panel-daily").classList.toggle("hidden", mode === "hourly" || mode === "details");
+      document.getElementById("panel-details").classList.toggle("hidden", mode === "hourly" || mode === "daily");
+    });
 
-    bindBar($("tempCap"), (r) => renderHour(Math.round(r * 23)), () => renderHour(0));
-    bindBar($("themeCap"), (r) => { app.bright = r > 0.52; localStorage.setItem("sky_bright", app.bright ? "1" : "0"); syncTheme(); },
-      () => { app.bright = !app.bright; localStorage.setItem("sky_bright", app.bright ? "1" : "0"); syncTheme(); });
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("searchInput").value.trim();
+      if (val) searchByQuery(val);
+    });
 
-    const openSheet = (kind) => {
-      $("sheet").classList.add("open");
-      if (kind === "search") {
-        $("shTitle").textContent = "Konum Değiştir";
-        $("shBody").innerHTML = `<div class="s-row"><input class="s-in" id="qIn" placeholder="Şehir ara..."/><button class="s-go" id="qGo">Bul</button></div><div id="qOut"></div>`;
-        const go = async () => {
-          const q = $("qIn").value.trim(); if (!q) return;
-          $("qOut").innerHTML = `<div class="dim">Aranıyor...</div>`;
-          const d = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=tr&format=json`)).json();
-          $("qOut").innerHTML = (d.results || []).map(x => `<div class="item" data-n="${x.name}" data-a="${x.latitude}" data-o="${x.longitude}"><span>${x.name} <span class="dim">${x.country || ""}</span></span><span class="dim">${x.latitude.toFixed(1)}°</span></div>`).join("") || `<div class="dim">Bulunamadı.</div>`;
-          $("qOut").querySelectorAll(".item").forEach(row => { row.onclick = () => { app.city = row.dataset.n; app.lat = +row.dataset.a; app.lon = +row.dataset.o; localStorage.setItem("sky_city", app.city); localStorage.setItem("sky_lat", app.lat); localStorage.setItem("sky_lon", app.lon); $("sheet").classList.remove("open"); fetchSky(); }; });
-        };
-        $("qGo").onclick = go; $("qIn").onkeydown = (e) => { if (e.key === "Enter") go(); };
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (window.SkyBridge && window.SkyBridge.requestRefresh) {
+        window.SkyBridge.requestRefresh();
       } else {
-        $("shTitle").textContent = `${app.city} · Saatlik`;
-        const h = app.weather && app.weather.hourly;
-        $("shBody").innerHTML = h ? [0,3,6,9,12,15,18,21].map(i => `<div class="item" data-i="${i}"><span>${h.time[i].slice(11,16)}</span><span class="dim">${desc(h.weather_code[i]).t.replace("...","")}</span><strong>${Math.round(h.temperature_2m[i])}°</strong></div>`).join("") : `<div class="dim">Veri yok.</div>`;
-        $("shBody").querySelectorAll(".item").forEach(row => { row.onclick = () => { renderHour(+row.dataset.i); $("sheet").classList.remove("open"); }; });
+        searchByQuery("Batman");
       }
-    };
-
-    $("cityBtn").onclick = $("srchBtn").onclick = () => openSheet("search");
-    $("hrBtn").onclick = () => openSheet("hourly");
-    $("refBtn").onclick = fetchSky;
-    $("shClose").onclick = () => $("sheet").classList.remove("open");
-    $("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").classList.remove("open"); };
-
-    const fit = () => { fx.width = innerWidth; fx.height = innerHeight; };
-    const loop = () => {
-      tick += 0.02;
-      ctx.clearRect(0, 0, fx.width, fx.height);
-      const tilt = Math.min(4.2, Math.max(1.1, app.wind * 0.12));
-
-      if (mode === "sun") {
-        const g = ctx.createRadialGradient(fx.width * 0.8, fx.height * 0.08, 4, fx.width * 0.8, fx.height * 0.08, fx.width * 0.45);
-        g.addColorStop(0, "rgba(255, 244, 210, 0.22)");
-        g.addColorStop(1, "rgba(255, 244, 210, 0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, fx.width, fx.height);
-      }
-
-      if (mode === "sun" || mode === "none") {
-        for (const p of parts) {
-          const alpha = (mode === "sun" ? 0.24 : 0.1) * p.z;
-          ctx.fillStyle = mode === "sun" ? `rgba(255,246,220,${alpha})` : `rgba(220,232,248,${alpha})`;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, 6.28); ctx.fill();
-          p.y += p.vy;
-          p.x += Math.sin(tick + p.ph) * 0.18;
-          if (p.y < -10) { p.y = fx.height + 10; p.x = Math.random() * fx.width; }
-        }
-      } else if (mode === "rain" || mode === "storm" || mode === "snow") {
-        for (const p of parts) {
-          if (mode === "snow") {
-            ctx.fillStyle = `rgba(245,250,255,${0.48 * p.z})`;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, 6.28); ctx.fill();
-            p.y += p.vy * 0.22 * p.z;
-            p.x += Math.sin(tick * 1.4 + p.ph) * 0.65;
-          } else {
-            ctx.strokeStyle = `rgba(215,232,252,${0.16 + 0.16 * p.z})`;
-            ctx.lineWidth = 0.8 + p.z * 0.55;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - tilt * p.z, p.y + (11 + p.vy * 0.7) * p.z);
-            ctx.stroke();
-            p.y += p.vy * p.z * 1.15;
-            p.x -= tilt * 0.42 * p.z;
-          }
-          if (p.y > fx.height + 16) { p.y = -16; p.x = Math.random() * (fx.width + 60); }
-          if (p.x < -20) p.x = fx.width + 10;
-        }
-        if (mode === "storm" && !bolt && Math.random() < 0.005) {
-          let x = fx.width * (0.45 + Math.random() * 0.45), y = 0, pts = [[x, y]], branch = null;
-          while (y < fx.height * 0.56) {
-            x += (Math.random() - 0.5) * 34;
-            y += 18 + Math.random() * 24;
-            pts.push([x, y]);
-            if (!branch && y > fx.height * 0.22 && Math.random() < 0.45) {
-              branch = [[x, y], [x - 26, y + 28], [x - 42, y + 58]];
-            }
-          }
-          bolt = { pts, branch, a: 0.95 };
-          $("flash").style.opacity = "0.85";
-          setTimeout(() => { $("flash").style.opacity = "0"; }, 95);
-        }
-      }
-
-      if (bolt) {
-        ctx.shadowColor = "rgba(190, 220, 255, 0.9)";
-        ctx.shadowBlur = 14;
-        ctx.strokeStyle = `rgba(245,250,255,${bolt.a})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        bolt.pts.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]));
-        ctx.stroke();
-        if (bolt.branch) {
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          bolt.branch.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]));
-          ctx.stroke();
-        }
-        ctx.shadowBlur = 0;
-        bolt.a -= 0.075;
-        if (bolt.a <= 0) bolt = null;
-      }
-      requestAnimationFrame(loop);
-    };
-
-    addEventListener("resize", fit); fit(); tickClock(); setInterval(tickClock, 15000); fetchSky(); loop();
+    });
   </script>
 </body>
 </html>
