@@ -3,10 +3,11 @@
     android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121926"
+    android:background="@drawable/bg_widget_dark"
     android:orientation="vertical"
     android:padding="14dp">
 
+    <!-- Ust Satir: Konum ve Yenile Butonu -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,47 +19,147 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="FRET • Batman"
-            android:textColor="#F4F7FB"
-            android:textSize="14sp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="SKY • Batman"
+            android:textColor="#E2ECF8"
+            android:textSize="13sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetUpdated"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="--:--"
+            android:textColor="#94A8C4"
+            android:textSize="11sp" />
 
         <TextView
             android:id="@+id/widgetRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingEnd="4dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_widget_chip"
+            android:gravity="center"
             android:text="↻"
-            android:textColor="#93C5FD"
-            android:textSize="18sp"
+            android:textColor="#F8FAFC"
+            android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Orta Satir: Derece, Durum, Hissedilen ve Ikon -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widgetTemp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="--°"
+                android:textColor="#FFFFFF"
+                android:textSize="38sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widgetDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="Güncelleniyor..."
+                android:textColor="#CBD5E1"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widgetIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⛅"
+                android:textSize="30sp" />
+
+            <TextView
+                android:id="@+id/widgetFeels"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hissedilen --°"
+                android:textColor="#9FB0C7"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/widgetHiLo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Y:--° D:--°"
+                android:textColor="#DBE7F5"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Alt Satir: Yagis, Nem ve Ruzgar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="bottom"
-        android:orientation="horizontal">
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_widget_chip"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="5dp">
 
         <TextView
-            android:id="@+id/widgetTemp"
-            android:layout_width="wrap_content"
+            android:id="@+id/widgetPrecip"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="--°"
-            android:textColor="#FFFFFF"
-            android:textSize="34sp"
-            android:textStyle="normal" />
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="🌧️ --%"
+            android:textColor="#7DD3FC"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/widgetDesc"
-            android:layout_width="wrap_content"
+            android:id="@+id/widgetHumidity"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="4dp"
-            android:text="Yükleniyor..."
-            android:textColor="#CBD5E1"
-            android:textSize="13sp" />
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="💧 --%"
+            android:textColor="#E2ECF8"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widgetWind"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="💨 -- km/sa"
+            android:textColor="#E2ECF8"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

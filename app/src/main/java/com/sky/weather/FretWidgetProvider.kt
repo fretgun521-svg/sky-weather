@@ -10,7 +10,11 @@ import android.widget.RemoteViews
 import org.json.JSONObject
 import java.net.URL
 import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.concurrent.thread
+import kotlin.math.roundToInt
 
 class FretWidgetProvider : AppWidgetProvider() {
 
@@ -33,6 +37,11 @@ class FretWidgetProvider : AppWidgetProvider() {
                 updateSingleWidget(context, mgr, id)
             }
         }
+    }
+
+    private fun cleanTemp(v: Double): Int {
+        val r = v.roundToInt()
+        return if (r == 0) 0 else r
     }
 
     private fun updateSingleWidget(
@@ -74,20 +83,46 @@ class FretWidgetProvider : AppWidgetProvider() {
                     setError(appWidgetManager, appWidgetId, views, "Konum yok")
                     return@thread
                 }
+
                 val place = geoResults.getJSONObject(0)
                 val lat = place.getDouble("latitude")
                 val lon = place.getDouble("longitude")
                 val name = place.optString("name", city)
 
-                val wxText = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&timezone=auto").readText()
-                val cur = JSONObject(wxText).getJSONObject("current")
-                val temp = Math.round(cur.getDouble("temperature_2m"))
-                val code = cur.getInt("weather_code")
-                val desc = codeToText(code)
+                val wxUrl = "https://api.open-meteo.com/v1/forecast" +
+                    "?latitude=$lat&longitude=$lon" +
+                    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m" +
+                    "&daily=temperature_2m_max,temperature_2m_min" +
+                    "&wind_speed_unit=kmh&timezone=auto"
 
-                views.setTextViewText(R.id.widgetCity, "FRET • $name")
+                val wxJson = JSONObject(URL(wxUrl).readText())
+                val cur = wxJson.getJSONObject("current")
+                val daily = wxJson.optJSONObject("daily")
+
+                val temp = cleanTemp(cur.optDouble("temperature_2m", 0.0))
+                val feels = cleanTemp(cur.optDouble("apparent_temperature", temp.toDouble()))
+                val humidity = cleanTemp(cur.optDouble("relative_humidity_2m", 0.0))
+                val precip = cleanTemp(cur.optDouble("precipitation_probability", 0.0))
+                val wind = cleanTemp(cur.optDouble("wind_speed_10m", 0.0))
+                val code = cur.optInt("weather_code", 0)
+
+                val maxT = daily?.optJSONArray("temperature_2m_max")?.optDouble(0, temp.toDouble())?.let { cleanTemp(it) } ?: temp
+                val minT = daily?.optJSONArray("temperature_2m_min")?.optDouble(0, temp.toDouble())?.let { cleanTemp(it) } ?: temp
+
+                val (desc, icon) = codeToMeta(code)
+                val nowTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
+
+                views.setTextViewText(R.id.widgetCity, "SKY • $name")
+                views.setTextViewText(R.id.widgetUpdated, nowTime)
                 views.setTextViewText(R.id.widgetTemp, "${temp}°")
                 views.setTextViewText(R.id.widgetDesc, desc)
+                views.setTextViewText(R.id.widgetIcon, icon)
+                views.setTextViewText(R.id.widgetFeels, "Hissedilen ${feels}°")
+                views.setTextViewText(R.id.widgetHiLo, "Y:${maxT}° D:${minT}°")
+                views.setTextViewText(R.id.widgetPrecip, "🌧️ ${precip}%")
+                views.setTextViewText(R.id.widgetHumidity, "💧 ${humidity}%")
+                views.setTextViewText(R.id.widgetWind, "💨 ${wind} km/sa")
+
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             } catch (_: Exception) {
                 setError(appWidgetManager, appWidgetId, views, "Bağlantı hatası")
@@ -105,13 +140,13 @@ class FretWidgetProvider : AppWidgetProvider() {
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
 
-    private fun codeToText(code: Int): String = when {
-        code == 0 -> "Açık"
-        code <= 3 -> "Parçalı Bulutlu"
-        code in 51..67 -> "Yağmur"
-        code in 80..82 -> "Sağanak Yağış"
-        code >= 95 -> "Fırtına"
-        else -> "Bulutlu"
+    private fun codeToMeta(code: Int): Pair<String, String> = when {
+        code == 0 || code == 1 -> "Açık ve Güneşli" to "☀️"
+        code in 2..3 || code in 45..48 -> "Parçalı Bulutlu" to "⛅"
+        code in 71..77 -> "Kar Yağışlı" to "❄️"
+        code >= 95 -> "Fırtına" to "⛈️"
+        code in 80..82 -> "Sağanak Yağış" to "🌧️"
+        else -> "Yağmur" to "🌧️"
     }
 
     companion object {
