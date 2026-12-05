@@ -11,10 +11,10 @@
     color: #f3f6fa;
     background: linear-gradient(180deg, #0b1320 0%, #101b2e 100%);
     transition: background 0.8s ease;
-    padding: 20px 16px 32px;
+    padding: 16px 14px 32px;
     overflow-x: hidden;
   }
-  body.sunny { background: linear-gradient(180deg, #27374d 0%, #141e30 100%); }
+  body.sunny { background: linear-gradient(180deg, #1e3c72 0%, #141e30 100%); }
   body.rainy { background: linear-gradient(180deg, #0b1320 0%, #101b2e 100%); }
   body.storm { background: linear-gradient(180deg, #121024 0%, #0b0d17 100%); }
 
@@ -30,137 +30,309 @@
   .app {
     position: relative;
     z-index: 1;
-    max-width: 460px;
+    max-width: 480px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
-  .header { text-align: left; }
-  .brand { font-size: 28px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.1; }
-  .coord { margin-top: 6px; font-size: 13px; color: #9fb0c7; text-align: center; }
+  /* Üst Bar & Arama */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+  }
 
+  .search-wrap {
+    position: relative;
+    flex: 1;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(22, 35, 56, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0 10px;
+    height: 40px;
+  }
+  .search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #f8fafc;
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  .search-box input::placeholder { color: #8da2be; }
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .suggestions {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    background: #142136;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 20;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+  .suggestions.open { display: block; }
+  .sug-item {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    text-align: left;
+  }
+  .sug-item:last-child { border-bottom: none; }
+  .sug-item:active { background: rgba(255, 255, 255, 0.08); }
+  .sug-main { font-size: 14px; font-weight: 600; color: #f8fafc; }
+  .sug-sub { font-size: 12px; color: #94a8c4; margin-top: 2px; }
+
+  /* Konum Başlığı */
+  .location-header {
+    text-align: center;
+    padding: 2px 4px;
+  }
+  .loc-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .loc-sub {
+    font-size: 12px;
+    color: #9fb0c7;
+    margin-top: 3px;
+  }
+
+  /* Kartlar */
   .card {
     background: rgba(18, 29, 46, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 14px;
-    padding: 18px 16px;
-    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(10px);
   }
-
-  .hero { text-align: center; }
-  .temp { font-size: 68px; font-weight: 700; line-height: 1; margin-bottom: 10px; }
-  .condition { font-size: 20px; font-weight: 600; color: #dbe7f5; }
-  .feels { margin-top: 6px; font-size: 14px; color: #9fb0c7; }
-
-  .details { display: flex; flex-direction: column; gap: 11px; }
-  .detail-row {
-    display: grid;
-    grid-template-columns: 24px 1fr auto;
-    align-items: center;
-    gap: 12px;
-    font-size: 15px;
-  }
-  .detail-icon { text-align: center; font-size: 16px; }
-  .detail-label { color: #d6e0ee; text-align: left; }
-  .detail-val { font-weight: 600; color: #f8fafc; text-align: right; min-width: 72px; }
 
   .section-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.8px;
     color: #9fb0c7;
     margin-bottom: 12px;
-    text-align: center;
+    text-transform: uppercase;
   }
 
-  .forecast-list { display: flex; flex-direction: column; gap: 10px; }
+  /* Hero Kart */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 18px;
+  }
+  .hero-left { text-align: left; }
+  .temp { font-size: 64px; font-weight: 700; line-height: 1; }
+  .condition { font-size: 18px; font-weight: 600; color: #e2ecf8; margin-top: 8px; }
+  .hero-right { text-align: right; display: flex; flex-direction: column; gap: 6px; }
+  .hero-icon { font-size: 46px; line-height: 1; }
+  .feels { font-size: 13px; color: #9fb0c7; }
+  .hi-lo { font-size: 14px; font-weight: 600; color: #dbe7f5; }
+
+  /* Saatlik Tahmin (weather.com tarzı yatay şerit) */
+  .hourly-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .hourly-strip::-webkit-scrollbar { display: none; }
+  .hour-item {
+    min-width: 62px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .h-time { font-size: 12px; color: #9fb0c7; }
+  .h-icon { font-size: 18px; }
+  .h-temp { font-size: 15px; font-weight: 700; color: #f8fafc; }
+  .h-rain { font-size: 11px; color: #7dd3fc; }
+
+  /* 2 Sütunlu Detay Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric-box {
+    background: rgba(18, 29, 46, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .m-label { font-size: 12px; color: #9fb0c7; }
+  .m-val { font-size: 18px; font-weight: 700; color: #f8fafc; }
+
+  /* 7 Günlük Tahmin */
+  .forecast-list { display: flex; flex-direction: column; gap: 11px; }
   .forecast-row {
     display: grid;
-    grid-template-columns: 76px 1fr 28px 54px;
+    grid-template-columns: 88px 28px 42px 1fr;
     align-items: center;
     gap: 8px;
     font-size: 14px;
   }
-  .f-day { color: #dce6f2; text-align: left; }
-  .f-temps { color: #cfd9e6; text-align: center; font-variant-numeric: tabular-nums; }
-  .f-icon { text-align: center; font-size: 15px; }
-  .f-rain { color: #9ec5ff; text-align: right; font-variant-numeric: tabular-nums; }
+  .f-day { color: #e2ecf8; font-weight: 500; text-align: left; }
+  .f-icon { text-align: center; font-size: 16px; }
+  .f-rain { color: #7dd3fc; font-size: 12px; text-align: left; }
+  .f-range {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .f-min { color: #94a8c4; width: 28px; text-align: right; }
+  .f-max { color: #f8fafc; font-weight: 700; width: 28px; text-align: right; }
+  .bar-bg {
+    flex: 1;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    max-width: 72px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  }
 
   .refresh-btn {
     width: 100%;
-    padding: 14px 16px;
+    padding: 13px 16px;
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(215, 223, 234, 0.9);
-    color: #0e1726;
-    font-size: 15px;
+    background: rgba(226, 232, 240, 0.92);
+    color: #0f172a;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     cursor: pointer;
   }
-  .refresh-btn:active { transform: scale(0.99); }
-
-  .footer { text-align: center; font-size: 12px; color: #8fa2bc; margin-top: 2px; }
+  .footer { text-align: center; font-size: 11px; color: #8fa2bc; }
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
 
 <div class="app">
-  <div class="header">
+  <div class="top-bar">
     <div class="brand">SKY</div>
-    <div class="coord" id="coord">📍 37.8678, 41.1239</div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Şehir, ilçe veya mahalle ara..." autocomplete="off">
+        <button class="icon-btn" id="gpsBtn" title="Mevcut Konum">📍</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+  </div>
+
+  <div class="location-header">
+    <div class="loc-title" id="locTitle">Konum belirleniyor...</div>
+    <div class="loc-sub" id="locSub">37.8678, 41.1239</div>
   </div>
 
   <div class="card hero">
-    <div class="temp" id="temp">--°</div>
-    <div class="condition" id="cond">🌧️ Yükleniyor...</div>
-    <div class="feels" id="feels">Hissedilen --°</div>
-  </div>
-
-  <div class="card details">
-    <div class="detail-row">
-      <span class="detail-icon">🌧️</span>
-      <span class="detail-label">Yağış</span>
-      <span class="detail-val" id="precip">--%</span>
+    <div class="hero-left">
+      <div class="temp" id="temp">--°</div>
+      <div class="condition" id="cond">Yükleniyor...</div>
     </div>
-    <div class="detail-row">
-      <span class="detail-icon">💨</span>
-      <span class="detail-label">Rüzgâr</span>
-      <span class="detail-val" id="wind">-- km/sa</span>
-    </div>
-    <div class="detail-row">
-      <span class="detail-icon">💧</span>
-      <span class="detail-label">Nem</span>
-      <span class="detail-val" id="humidity">--%</span>
-    </div>
-    <div class="detail-row">
-      <span class="detail-icon">🧭</span>
-      <span class="detail-label">Basınç</span>
-      <span class="detail-val" id="pressure">-- hPa</span>
-    </div>
-    <div class="detail-row">
-      <span class="detail-icon">☀️</span>
-      <span class="detail-label">UV</span>
-      <span class="detail-val" id="uv">--</span>
+    <div class="hero-right">
+      <div class="hero-icon" id="heroIcon">🌧️</div>
+      <div class="hi-lo" id="hiLo">Y: --° • D: --°</div>
+      <div class="feels" id="feels">Hissedilen --°</div>
     </div>
   </div>
 
   <div class="card">
-    <div class="section-title">📅 7 GÜNLÜK TAHMİN</div>
+    <div class="section-title">🕒 Saatlik Tahmin</div>
+    <div class="hourly-strip" id="hourlyStrip"></div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-box">
+      <span class="m-label">🌧️ Yağış İhtimali</span>
+      <span class="m-val" id="precip">--%</span>
+    </div>
+    <div class="metric-box">
+      <span class="m-label">💨 Rüzgâr</span>
+      <span class="m-val" id="wind">-- km/sa</span>
+    </div>
+    <div class="metric-box">
+      <span class="m-label">💧 Nem</span>
+      <span class="m-val" id="humidity">--%</span>
+    </div>
+    <div class="metric-box">
+      <span class="m-label">🧭 Basınç</span>
+      <span class="m-val" id="pressure">-- hPa</span>
+    </div>
+    <div class="metric-box">
+      <span class="m-label">☀️ UV İndeksi</span>
+      <span class="m-val" id="uv">--</span>
+    </div>
+    <div class="metric-box">
+      <span class="m-label">👁️ Görüş Mesafesi</span>
+      <span class="m-val" id="vis">-- km</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">📅 7 Günlük Tahmin</div>
     <div class="forecast-list" id="forecastList"></div>
   </div>
 
-  <button class="refresh-btn" onclick="loadWeather()">🔄 YENİLE</button>
-  <div class="footer">🌐 Gerçek veri • Open-Meteo • API anahtarı gerektirmez</div>
+  <button class="refresh-btn" onclick="loadAll()">🔄 VERİLERİ YENİLE</button>
+  <div class="footer">Open-Meteo & OpenStreetMap • Gerçek Zamanlı Veri</div>
 </div>
 
 <script>
-const LAT = 37.8678;
-const LON = 41.1239;
+const saved = JSON.parse(localStorage.getItem('sky_loc') || 'null');
+let state = saved || {
+  lat: 37.8678,
+  lon: 41.1239,
+  title: '',
+  sub: ''
+};
 
+/* Arka Plan Animasyonları */
 const canvas = document.getElementById('fx');
 const ctx = canvas.getContext('2d');
 let fxMode = 'rainy';
@@ -185,18 +357,17 @@ for (let i = 0; i < 65; i++) {
 
 function drawFx() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   if (fxMode === 'sunny') {
     const grad = ctx.createRadialGradient(
-      canvas.width * 0.82, canvas.height * 0.14, 12,
-      canvas.width * 0.82, canvas.height * 0.14, 170
+      canvas.width * 0.85, canvas.height * 0.12, 10,
+      canvas.width * 0.85, canvas.height * 0.12, 180
     );
-    grad.addColorStop(0, 'rgba(255, 214, 102, 0.28)');
+    grad.addColorStop(0, 'rgba(255, 214, 102, 0.25)');
     grad.addColorStop(1, 'rgba(255, 214, 102, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   } else if (fxMode === 'rainy' || fxMode === 'storm') {
-    ctx.strokeStyle = 'rgba(175, 208, 255, 0.25)';
+    ctx.strokeStyle = 'rgba(175, 208, 255, 0.22)';
     ctx.lineWidth = 1.2;
     drops.forEach(d => {
       ctx.beginPath();
@@ -209,7 +380,6 @@ function drawFx() {
         d.x = Math.random() * canvas.width;
       }
     });
-
     if (fxMode === 'storm') {
       if (Math.random() < 0.008) flashAlpha = 0.35;
       if (flashAlpha > 0) {
@@ -229,41 +399,159 @@ function cleanRound(val) {
   return Object.is(r, -0) || r === 0 ? 0 : r;
 }
 
-function mapCode(code) {
-  document.body.className = '';
-  if (code === 0 || code === 1) {
-    fxMode = 'sunny';
-    document.body.classList.add('sunny');
-    return { label: 'Açık ve Güneşli', icon: '☀️' };
-  }
-  if (code === 2 || code === 3 || code === 45 || code === 48) {
-    fxMode = 'sunny';
-    return { label: 'Parçalı Bulutlu', icon: '⛅' };
-  }
-  if (code >= 95) {
-    fxMode = 'storm';
-    document.body.classList.add('storm');
-    return { label: 'Fırtına', icon: '⛈️' };
-  }
-  fxMode = 'rainy';
-  document.body.classList.add('rainy');
-  return { label: 'Yağmur', icon: '🌧️' };
+function getWeatherMeta(code) {
+  if (code === 0 || code === 1) return { label: 'Açık ve Güneşli', icon: '☀️', mode: 'sunny' };
+  if (code === 2 || code === 3 || code === 45 || code === 48) return { label: 'Parçalı Bulutlu', icon: '⛅', mode: 'sunny' };
+  if (code >= 71 && code <= 77) return { label: 'Kar Yağışlı', icon: '❄️', mode: 'rainy' };
+  if (code >= 95) return { label: 'Fırtına', icon: '⛈️', mode: 'storm' };
+  return { label: 'Yağmur', icon: '🌧️', mode: 'rainy' };
 }
 
+function getDayName(dateStr, idx) {
+  if (idx === 0) return 'Bugün';
+  const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const d = new Date(dateStr + 'T12:00:00');
+  return days[d.getDay()];
+}
+
+/* Koordinattan Mahalleye Kadar İsim Çözme */
+async function resolveAddress(lat, lon) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1&accept-language=tr`;
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    const a = data.address || {};
+
+    const mahalle = a.neighbourhood || a.suburb || a.quarter || a.village || a.town || '';
+    const ilce = a.town || a.city_district || a.district || a.county || '';
+    const il = a.province || a.city || a.state || '';
+    const ulke = a.country || '';
+
+    const partsTop = [mahalle, ilce].filter(Boolean);
+    const title = partsTop.length ? partsTop.join(', ') : (il || 'Seçili Konum');
+    const subParts = [il, ulke].filter(Boolean);
+    const sub = subParts.length ? `${subParts.join(', ')} • ${lat.toFixed(4)}, ${lon.toFixed(4)}` : `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+
+    state.title = title;
+    state.sub = sub;
+    localStorage.setItem('sky_loc', JSON.stringify(state));
+  } catch (e) {
+    if (!state.title) state.title = 'Seçili Konum';
+    state.sub = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+  }
+  document.getElementById('locTitle').textContent = state.title;
+  document.getElementById('locSub').textContent = state.sub;
+}
+
+/* Şehir / İlçe / Mahalle Arama */
+const searchInput = document.getElementById('searchInput');
+const suggestionsEl = document.getElementById('suggestions');
+let searchTimer = null;
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const q = searchInput.value.trim();
+  if (q.length < 2) {
+    suggestionsEl.classList.remove('open');
+    return;
+  }
+  searchTimer = setTimeout(() => searchPlaces(q), 350);
+});
+
+async function searchPlaces(query) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&accept-language=tr&limit=6`;
+    const res = await fetch(url);
+    const results = await res.json();
+
+    suggestionsEl.innerHTML = '';
+    if (!results.length) {
+      suggestionsEl.classList.remove('open');
+      return;
+    }
+
+    results.forEach(item => {
+      const a = item.address || {};
+      const mah = a.neighbourhood || a.suburb || a.quarter || a.village || '';
+      const ilce = a.town || a.city_district || a.district || a.county || '';
+      const il = a.province || a.city || a.state || '';
+      const ulke = a.country || '';
+
+      const primary = [mah, ilce, il].filter(Boolean).slice(0, 2).join(', ') || item.name;
+      const secondary = [ilce, il, ulke].filter(Boolean).join(', ');
+
+      const div = document.createElement('div');
+      div.className = 'sug-item';
+      div.innerHTML = `<div class="sug-main">${primary}</div><div class="sug-sub">${secondary}</div>`;
+      div.onclick = () => {
+        state.lat = parseFloat(item.lat);
+        state.lon = parseFloat(item.lon);
+        state.title = primary;
+        state.sub = `${secondary} • ${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}`;
+        localStorage.setItem('sky_loc', JSON.stringify(state));
+
+        searchInput.value = '';
+        suggestionsEl.classList.remove('open');
+        loadAll(true);
+      };
+      suggestionsEl.appendChild(div);
+    });
+    suggestionsEl.classList.add('open');
+  } catch (e) {
+    suggestionsEl.classList.remove('open');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-wrap')) suggestionsEl.classList.remove('open');
+});
+
+/* GPS Konum Butonu */
+document.getElementById('gpsBtn').addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    alert('Cihaz konum servisi desteklemiyor.');
+    return;
+  }
+  document.getElementById('locTitle').textContent = 'GPS konumu alınıyor...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      state.lat = pos.coords.latitude;
+      state.lon = pos.coords.longitude;
+      state.title = '';
+      loadAll(false);
+    },
+    () => {
+      alert('Konum izni kapalı. Şehir/mahalle aramasını kullanabilirsin.');
+      document.getElementById('locTitle').textContent = state.title || 'Konum';
+    },
+    { timeout: 8000 }
+  );
+});
+
+/* Hava Durumu Verilerini Çek */
 async function loadWeather() {
   const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
-    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,surface_pressure,wind_speed_10m,uv_index` +
+    `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,surface_pressure,wind_speed_10m,uv_index,visibility` +
+    `&hourly=temperature_2m,precipitation_probability,weather_code` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
     `&wind_speed_unit=kmh&timezone=auto`;
 
   const res = await fetch(url);
   const data = await res.json();
   const c = data.current;
-  const info = mapCode(c.weather_code);
+  const meta = getWeatherMeta(c.weather_code);
+
+  fxMode = meta.mode;
+  document.body.className = meta.mode;
+
+  const todayMax = cleanRound(data.daily.temperature_2m_max[0]);
+  const todayMin = cleanRound(data.daily.temperature_2m_min[0]);
 
   document.getElementById('temp').textContent = `${cleanRound(c.temperature_2m)}°`;
-  document.getElementById('cond').textContent = `${info.icon} ${info.label}`;
+  document.getElementById('cond').textContent = meta.label;
+  document.getElementById('heroIcon').textContent = meta.icon;
+  document.getElementById('hiLo').textContent = `Y: ${todayMax}° • D: ${todayMin}°`;
   document.getElementById('feels').textContent = `Hissedilen ${cleanRound(c.apparent_temperature)}°`;
 
   document.getElementById('precip').textContent = `${cleanRound(c.precipitation_probability)}%`;
@@ -271,31 +559,76 @@ async function loadWeather() {
   document.getElementById('humidity').textContent = `${cleanRound(c.relative_humidity_2m)}%`;
   document.getElementById('pressure').textContent = `${cleanRound(c.surface_pressure)} hPa`;
   document.getElementById('uv').textContent = Number(c.uv_index ?? 0).toFixed(1);
+  const visKm = c.visibility ? (c.visibility / 1000).toFixed(1) : '--';
+  document.getElementById('vis').textContent = `${visKm} km`;
 
+  /* Saatlik Akış (Önümüzdeki 24 saat) */
+  const hourlyEl = document.getElementById('hourlyStrip');
+  hourlyEl.innerHTML = '';
+  const nowIso = c.time ? c.time.slice(0, 13) : '';
+  let startIdx = data.hourly.time.findIndex(t => t.startsWith(nowIso));
+  if (startIdx < 0) startIdx = 0;
+
+  for (let i = startIdx; i < Math.min(startIdx + 24, data.hourly.time.length); i++) {
+    const hTime = i === startIdx ? 'Şimdi' : data.hourly.time[i].slice(11, 16);
+    const hTemp = cleanRound(data.hourly.temperature_2m[i]);
+    const hRain = cleanRound(data.hourly.precipitation_probability[i]);
+    const hMeta = getWeatherMeta(data.hourly.weather_code[i]);
+
+    const box = document.createElement('div');
+    box.className = 'hour-item';
+    box.innerHTML = `
+      <span class="h-time">${hTime}</span>
+      <span class="h-icon">${hMeta.icon}</span>
+      <span class="h-temp">${hTemp}°</span>
+      <span class="h-rain">💧${hRain}%</span>
+    `;
+    hourlyEl.appendChild(box);
+  }
+
+  /* 7 Günlük Liste */
   const listEl = document.getElementById('forecastList');
   listEl.innerHTML = '';
+  const allMins = data.daily.temperature_2m_min.map(cleanRound);
+  const allMaxs = data.daily.temperature_2m_max.map(cleanRound);
+  const weekMin = Math.min(...allMins);
+  const weekMax = Math.max(...allMaxs);
+  const span = Math.max(1, weekMax - weekMin);
 
-  const days = data.daily.time || [];
-  days.forEach((dateStr, idx) => {
-    const maxT = cleanRound(data.daily.temperature_2m_max[idx]);
-    const minT = cleanRound(data.daily.temperature_2m_min[idx]);
+  data.daily.time.forEach((dateStr, idx) => {
+    const maxT = allMaxs[idx];
+    const minT = allMins[idx];
     const rainP = cleanRound(data.daily.precipitation_probability_max[idx]);
-    const dCode = data.daily.weather_code[idx];
-    const dIcon = dCode >= 95 ? '⛈️' : ([0, 1].includes(dCode) ? '☀️' : ([2, 3].includes(dCode) ? '⛅' : '🌧️'));
+    const dMeta = getWeatherMeta(data.daily.weather_code[idx]);
+    const fillPct = Math.max(18, Math.round(((maxT - weekMin) / span) * 100));
 
     const row = document.createElement('div');
     row.className = 'forecast-row';
     row.innerHTML = `
-      <span class="f-day">Gün ${idx + 1}</span>
-      <span class="f-temps">${maxT}° / ${minT}°</span>
-      <span class="f-icon">${dIcon}</span>
-      <span class="f-rain">${rainP}%</span>
+      <span class="f-day">${getDayName(dateStr, idx)}</span>
+      <span class="f-icon">${dMeta.icon}</span>
+      <span class="f-rain">${rainP > 0 ? rainP + '%' : ''}</span>
+      <div class="f-range">
+        <span class="f-min">${minT}°</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:${fillPct}%"></div></div>
+        <span class="f-max">${maxT}°</span>
+      </div>
     `;
     listEl.appendChild(row);
   });
 }
 
-loadWeather();
+async function loadAll(skipReverse = false) {
+  if (!skipReverse) {
+    await resolveAddress(state.lat, state.lon);
+  } else {
+    document.getElementById('locTitle').textContent = state.title;
+    document.getElementById('locSub').textContent = state.sub;
+  }
+  await loadWeather();
+}
+
+loadAll();
 </script>
 </body>
 </html>
