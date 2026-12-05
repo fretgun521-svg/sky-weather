@@ -171,7 +171,7 @@
     .stat-val { font-size: 18px; font-weight: 700; }
     .day-row {
       display: grid;
-      grid-template-columns: 1.2fr 0.7fr 0.8fr 2fr 0.7fr;
+      grid-template-columns: 1.2fr 0.7fr 0.8fr 2fr 0.9fr;
       align-items: center;
       gap: 6px;
       padding: 10px 4px;
@@ -289,6 +289,8 @@
         <button type="button" class="opt-btn" id="optForecastOnly">Saatlik &amp; 7 Gün</button>
         <button type="button" class="opt-btn" id="optDetailsOnly">Detay Kartlar</button>
         <button type="button" class="opt-btn" id="optUnit">°C / °F</button>
+        <button type="button" class="opt-btn" id="optWindUnit">Rüzgâr: km/sa</button>
+        <button type="button" class="opt-btn" id="optPressUnit">Basınç: hPa</button>
         <button type="button" class="opt-btn" id="optRefresh">Güncelle</button>
       </div>
     </div>
@@ -302,6 +304,10 @@
     let fxMode = "rain";
     let drops = [];
     let useFahrenheit = false;
+    const windUnits = ["km/sa", "m/s", "mph"];
+    const pressUnits = ["hPa", "mmHg", "inHg"];
+    let windUnitIdx = 0;
+    let pressUnitIdx = 0;
     let lastWeather = null;
     let lastPlace = null;
 
@@ -347,6 +353,27 @@
       return useFahrenheit ? `${Math.round(c * 9 / 5 + 32)}°` : `${Math.round(c)}°`;
     }
 
+    function fmtWind(kmh) {
+      if (kmh === undefined || kmh === null || Number.isNaN(kmh)) return "--";
+      const unit = windUnits[windUnitIdx];
+      if (unit === "m/s") return `${(kmh / 3.6).toFixed(1)} m/s`;
+      if (unit === "mph") return `${Math.round(kmh * 0.621371)} mph`;
+      return `${Math.round(kmh)} km/sa`;
+    }
+
+    function fmtPressure(hpa) {
+      if (hpa === undefined || hpa === null || Number.isNaN(hpa)) return "--";
+      const unit = pressUnits[pressUnitIdx];
+      if (unit === "mmHg") return `${Math.round(hpa * 0.750062)} mmHg`;
+      if (unit === "inHg") return `${(hpa * 0.02953).toFixed(2)} inHg`;
+      return `${Math.round(hpa)} hPa`;
+    }
+
+    function syncUnitButtons() {
+      document.getElementById("optWindUnit").textContent = `Rüzgâr: ${windUnits[windUnitIdx]}`;
+      document.getElementById("optPressUnit").textContent = `Basınç: ${pressUnits[pressUnitIdx]}`;
+    }
+
     function wxMeta(code) {
       if (code === 0) return ["Açık", "☀️", "sun"];
       if (code <= 3) return ["Parçalı Bulutlu", "⛅", "sun"];
@@ -358,6 +385,7 @@
 
     function renderData() {
       if (!lastWeather || !lastPlace) return;
+      syncUnitButtons();
       const cur = lastWeather.current;
       const daily = lastWeather.daily;
       const hourly = lastWeather.hourly;
@@ -373,9 +401,9 @@
       document.getElementById("feelsVal").textContent = `Hissedilen ${fmtTemp(cur.apparent_temperature)}`;
 
       document.getElementById("popVal").textContent = `${daily.precipitation_probability_max ? daily.precipitation_probability_max[0] : 0}%`;
-      document.getElementById("windVal").textContent = `${Math.round(cur.wind_speed_10m)} km/sa`;
+      document.getElementById("windVal").textContent = fmtWind(cur.wind_speed_10m);
       document.getElementById("humVal").textContent = `${Math.round(cur.relative_humidity_2m)}%`;
-      document.getElementById("pressVal").textContent = `${Math.round(cur.surface_pressure || cur.pressure_msl || 1013)} hPa`;
+      document.getElementById("pressVal").textContent = fmtPressure(cur.surface_pressure || cur.pressure_msl || 1013);
       document.getElementById("uvVal").textContent = `${(daily.uv_index_max && daily.uv_index_max[0] !== undefined) ? Number(daily.uv_index_max[0]).toFixed(1) : "0.0"}`;
       document.getElementById("visVal").textContent = `${cur.visibility ? (cur.visibility / 1000).toFixed(1) : "10.0"} km`;
 
@@ -463,6 +491,16 @@
       renderData();
     });
 
+    document.getElementById("optWindUnit").addEventListener("click", () => {
+      windUnitIdx = (windUnitIdx + 1) % windUnits.length;
+      renderData();
+    });
+
+    document.getElementById("optPressUnit").addEventListener("click", () => {
+      pressUnitIdx = (pressUnitIdx + 1) % pressUnits.length;
+      renderData();
+    });
+
     document.getElementById("optRefresh").addEventListener("click", () => {
       const q = document.getElementById("cityInput").value.trim() || "Batman";
       loadWeather(q);
@@ -474,6 +512,7 @@
       if (q) loadWeather(q);
     });
 
+    syncUnitButtons();
     loadWeather("Batman");
   </script>
 </body>
